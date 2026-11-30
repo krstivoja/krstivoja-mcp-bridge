@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MCP for Query Monitor
  * Description:       Records recent Query Monitor data per request and exposes it as read-only abilities (MCP via the MCP Adapter) so an AI agent can inspect performance without loading the QM panel.
- * Version:           0.1.0
+ * Version:           0.0.1
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  query-monitor
