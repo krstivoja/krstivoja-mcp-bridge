@@ -1,6 +1,6 @@
-# Query Monitor MCP
+# MCP for Query Monitor
 
-An extension for [Query Monitor](https://wordpress.org/plugins/query-monitor/) that records performance data for each request and exposes it as WordPress abilities.
+An unofficial add-on for [Query Monitor](https://wordpress.org/plugins/query-monitor/) that records performance data for each request and exposes it as WordPress abilities.
 Through the [MCP Adapter](https://github.com/WordPress/mcp-adapter), an AI agent can read it as compact JSON instead of scraping the Query Monitor panel in a browser.
 
 ## Why
@@ -23,14 +23,15 @@ This plugin stores a summary and the details of your recent requests, so an agen
 - Recording is on only for `local`, `development` and `staging` environments (`wp_get_environment_type()`).
 - Requests from the agent's own MCP and abilities calls, cron, heartbeat, `favicon.ico` and `robots.txt` are skipped.
 - The last 30 requests are kept.
-  The index is a non-autoloaded option (`qm_mcp_requests`).
+  The index is a non-autoloaded option (`mcpqm_requests`).
   Details are stored in one transient per request, which expires after a day.
+  Uninstalling the plugin deletes all of it.
 
 ## Abilities
 
 All abilities need the `view_query_monitor` capability.
 
-### `query-monitor/list-requests`
+### `mcp-for-query-monitor/list-requests`
 
 Recent requests, newest first, with one summary row each: type, method, URL, status, time, memory, query count and time, duplicate queries, query errors, HTTP calls, PHP errors and cache hit rate.
 
@@ -40,7 +41,7 @@ Recent requests, newest first, with one summary row each: type, method, URL, sta
 | `type` | `frontend` \| `admin` \| `ajax` \| `rest` | all |
 | `url_contains` | string | — |
 
-### `query-monitor/get-request`
+### `mcp-for-query-monitor/get-request`
 
 Details for one request.
 
@@ -54,7 +55,7 @@ Details for one request.
 DB queries are sorted slowest first and capped at `max_queries`.
 Without `include_stacks`, each query, HTTP call, PHP error and transient shows only its first stack frame as `caller`.
 
-### `query-monitor/clear-requests`
+### `mcp-for-query-monitor/clear-requests`
 
 Deletes all recorded data, for example before profiling a fresh set of page loads.
 
@@ -62,13 +63,13 @@ Deletes all recorded data, for example before profiling a fresh set of page load
 
 1. Activate Query Monitor and this plugin.
 2. Load the pages you want to inspect while logged in as an administrator.
-3. Ask the agent to call `query-monitor/list-requests`, then `query-monitor/get-request` for the request you care about.
+3. Ask the agent to call `mcp-for-query-monitor/list-requests`, then `mcp-for-query-monitor/get-request` for the request you care about.
 
 With the MCP Adapter's default server, the call looks like this:
 
 ```json
 {
-  "ability_name": "query-monitor/get-request",
+  "ability_name": "mcp-for-query-monitor/get-request",
   "parameters": { "sections": ["overview", "db_queries"], "max_queries": 10 }
 }
 ```
@@ -77,9 +78,9 @@ With the MCP Adapter's default server, the call looks like this:
 
 | Filter | Purpose | Default |
 | --- | --- | --- |
-| `qm_mcp/enabled` | Turn recording on or off | `true` for local, development and staging |
-| `qm_mcp/record_request` | Skip or allow a single request (`$record`, `$uri`) | `true`, except for the skipped requests above |
-| `qm_mcp/max_requests` | Number of requests kept | `30` |
+| `mcpqm/enabled` | Turn recording on or off | `true` for local, development and staging |
+| `mcpqm/record_request` | Skip or allow a single request (`$record`, `$uri`) | `true`, except for the skipped requests above |
+| `mcpqm/max_requests` | Number of requests kept | `30` |
 
 ## SQLite and WordPress Studio
 

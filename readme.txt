@@ -1,4 +1,4 @@
-=== Query Monitor MCP ===
+=== MCP for Query Monitor ===
 Contributors: krstivoja
 Tags: query monitor, mcp, abilities, performance, debug
 Requires at least: 6.9
@@ -13,14 +13,14 @@ Records Query Monitor data for each request and exposes it as abilities, so an A
 == Description ==
 
 Query Monitor collects data for one request and throws it away when the page finishes.
-This extension stores a compact summary and the details of your recent requests.
+This add-on for Query Monitor stores a compact summary and the details of your recent requests.
 It exposes them as WordPress abilities, which the MCP Adapter makes available to AI agents.
 
 Abilities (all need the `view_query_monitor` capability):
 
-* `query-monitor/list-requests` — recent requests with time, memory, query count, duplicate queries, HTTP calls, PHP errors and cache hit rate.
-* `query-monitor/get-request` — details for one request; pick the sections, slowest queries first, stack traces only on request.
-* `query-monitor/clear-requests` — deletes the recorded data.
+* `mcp-for-query-monitor/list-requests` — recent requests with time, memory, query count, duplicate queries, HTTP calls, PHP errors and cache hit rate.
+* `mcp-for-query-monitor/get-request` — details for one request; pick the sections, slowest queries first, stack traces only on request.
+* `mcp-for-query-monitor/clear-requests` — deletes the recorded data.
 
 Recording only runs for users who can view Query Monitor, and only on local, development and staging environments.
 The last 30 requests are kept.

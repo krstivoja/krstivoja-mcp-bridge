@@ -4,14 +4,14 @@
  *
  * Responses are kept compact on purpose: summaries first, details per section, stack traces only on request.
  *
- * @package query-monitor-mcp
+ * @package mcp-for-query-monitor
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class QM_MCP_Abilities {
+class MCPQM_Abilities {
 
-	const CATEGORY = 'query-monitor';
+	const CATEGORY = 'mcp-for-query-monitor';
 
 	const SECTIONS = array( 'overview', 'db_queries', 'php_errors', 'http', 'cache', 'transients', 'logger', 'conditionals' );
 
@@ -24,8 +24,8 @@ class QM_MCP_Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'Query Monitor', 'query-monitor-mcp' ),
-				'description' => __( 'Performance and debugging data recorded by Query Monitor.', 'query-monitor-mcp' ),
+				'label'       => __( 'Query Monitor', 'mcp-for-query-monitor' ),
+				'description' => __( 'Performance and debugging data recorded by Query Monitor.', 'mcp-for-query-monitor' ),
 			)
 		);
 	}
@@ -46,10 +46,10 @@ class QM_MCP_Abilities {
 		);
 
 		wp_register_ability(
-			'query-monitor/list-requests',
+			'mcp-for-query-monitor/list-requests',
 			array(
-				'label'               => __( 'List recorded requests', 'query-monitor-mcp' ),
-				'description'         => __( 'Lists recently recorded page/admin/AJAX/REST requests, newest first, with one compact summary row each: time, memory, query count and time, duplicate queries, HTTP calls, PHP errors, cache hit rate. Requests are recorded while a user who can view Query Monitor browses the site (local/dev/staging only). Use get-request for details.', 'query-monitor-mcp' ),
+				'label'               => __( 'List recorded requests', 'mcp-for-query-monitor' ),
+				'description'         => __( 'Lists recently recorded page/admin/AJAX/REST requests, newest first, with one compact summary row each: time, memory, query count and time, duplicate queries, HTTP calls, PHP errors, cache hit rate. Requests are recorded while a user who can view Query Monitor browses the site (local/dev/staging only). Use get-request for details.', 'mcp-for-query-monitor' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -75,10 +75,10 @@ class QM_MCP_Abilities {
 		);
 
 		wp_register_ability(
-			'query-monitor/get-request',
+			'mcp-for-query-monitor/get-request',
 			array(
-				'label'               => __( 'Get recorded request details', 'query-monitor-mcp' ),
-				'description'         => __( 'Returns Query Monitor details for one recorded request (default: the latest). Pick only the sections you need. DB queries are sorted slowest first and capped by max_queries; each query and HTTP call shows its first caller frame, full stacks only with include_stacks.', 'query-monitor-mcp' ),
+				'label'               => __( 'Get recorded request details', 'mcp-for-query-monitor' ),
+				'description'         => __( 'Returns Query Monitor details for one recorded request (default: the latest). Pick only the sections you need. DB queries are sorted slowest first and capped by max_queries; each query and HTTP call shows its first caller frame, full stacks only with include_stacks.', 'mcp-for-query-monitor' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -115,10 +115,10 @@ class QM_MCP_Abilities {
 		);
 
 		wp_register_ability(
-			'query-monitor/clear-requests',
+			'mcp-for-query-monitor/clear-requests',
 			array(
-				'label'               => __( 'Clear recorded requests', 'query-monitor-mcp' ),
-				'description'         => __( 'Deletes all recorded request data, e.g. before profiling a fresh set of page loads.', 'query-monitor-mcp' ),
+				'label'               => __( 'Clear recorded requests', 'mcp-for-query-monitor' ),
+				'description'         => __( 'Deletes all recorded request data, e.g. before profiling a fresh set of page loads.', 'mcp-for-query-monitor' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -146,7 +146,7 @@ class QM_MCP_Abilities {
 	 */
 	public static function list_requests( $input = null ): array {
 		$input = (array) $input;
-		$rows  = QM_MCP_Store::index();
+		$rows  = MCPQM_Store::index();
 
 		if ( ! empty( $input['type'] ) ) {
 			$rows = array_filter( $rows, static fn( $row ) => $row['type'] === $input['type'] );
@@ -170,19 +170,19 @@ class QM_MCP_Abilities {
 		$id    = (string) ( $input['id'] ?? '' );
 
 		if ( '' === $id ) {
-			$latest = QM_MCP_Store::index()[0] ?? null;
+			$latest = MCPQM_Store::index()[0] ?? null;
 
 			if ( ! $latest ) {
-				return new WP_Error( 'qm_mcp_empty', __( 'No requests recorded yet. Load a page while logged in as a user who can view Query Monitor.', 'query-monitor-mcp' ) );
+				return new WP_Error( 'mcpqm_empty', __( 'No requests recorded yet. Load a page while logged in as a user who can view Query Monitor.', 'mcp-for-query-monitor' ) );
 			}
 
 			$id = $latest['id'];
 		}
 
-		$record = QM_MCP_Store::get( $id );
+		$record = MCPQM_Store::get( $id );
 
 		if ( ! $record ) {
-			return new WP_Error( 'qm_mcp_not_found', __( 'Request not found or expired.', 'query-monitor-mcp' ) );
+			return new WP_Error( 'mcpqm_not_found', __( 'Request not found or expired.', 'mcp-for-query-monitor' ) );
 		}
 
 		$sections = ! empty( $input['sections'] ) ? array_intersect( (array) $input['sections'], self::SECTIONS ) : array( 'overview', 'db_queries', 'php_errors', 'http' );
@@ -211,7 +211,7 @@ class QM_MCP_Abilities {
 	 * @return array<string, int>
 	 */
 	public static function clear_requests(): array {
-		return array( 'deleted' => QM_MCP_Store::clear() );
+		return array( 'deleted' => MCPQM_Store::clear() );
 	}
 
 	/**

@@ -3,17 +3,17 @@
  * Query Monitor dispatcher that, instead of printing output, stores the collected data
  * of the current request for later inspection through abilities.
  *
- * @package query-monitor-mcp
+ * @package mcp-for-query-monitor
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class QM_MCP_Recorder extends QM_Dispatcher {
+class MCPQM_Recorder extends QM_Dispatcher {
 
 	/**
 	 * @var string
 	 */
-	public $id = 'mcp_recorder';
+	public $id = 'mcpqm_recorder';
 
 	public function __construct( QM_Plugin $qm ) {
 		parent::__construct( $qm );
@@ -38,7 +38,7 @@ class QM_MCP_Recorder extends QM_Dispatcher {
 		 *
 		 * @param bool $enabled
 		 */
-		if ( ! apply_filters( 'qm_mcp/enabled', $enabled ) ) {
+		if ( ! apply_filters( 'mcpqm/enabled', $enabled ) ) {
 			return false;
 		}
 
@@ -49,10 +49,10 @@ class QM_MCP_Recorder extends QM_Dispatcher {
 	 * Skips noise: the agent's own MCP/abilities calls, cron, heartbeat, static files.
 	 */
 	private function is_recordable_request(): bool {
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$uri = self::request_uri();
 
 		$skip = wp_doing_cron()
-			|| ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'heartbeat' === $_REQUEST['action'] ) // phpcs:ignore WordPress.Security.NonceVerification
+			|| ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'heartbeat' === sanitize_key( wp_unslash( $_REQUEST['action'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check, no state change
 			|| preg_match( '#(/wp-json/|rest_route=/?)(mcp|wp-abilities)\b#', $uri )
 			|| preg_match( '#/(favicon\.ico|robots\.txt)(\?|$)#', $uri );
 
@@ -62,7 +62,14 @@ class QM_MCP_Recorder extends QM_Dispatcher {
 		 * @param bool   $record
 		 * @param string $uri
 		 */
-		return (bool) apply_filters( 'qm_mcp/record_request', ! $skip, $uri );
+		return (bool) apply_filters( 'mcpqm/record_request', ! $skip, $uri );
+	}
+
+	/**
+	 * Sanitized request path and query string.
+	 */
+	private static function request_uri(): string {
+		return isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 	}
 
 	/**
@@ -91,7 +98,7 @@ class QM_MCP_Recorder extends QM_Dispatcher {
 
 		$summary = $this->summary( $data );
 
-		QM_MCP_Store::add( $summary, $data );
+		MCPQM_Store::add( $summary, $data );
 	}
 
 	/**
@@ -164,13 +171,13 @@ class QM_MCP_Recorder extends QM_Dispatcher {
 		}
 
 		$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$uri  = self::request_uri();
 
 		return array(
 			'id'             => wp_generate_password( 10, false ),
 			'recorded_at'    => gmdate( 'c' ),
 			'type'           => $type,
-			'method'         => isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( $_SERVER['REQUEST_METHOD'] ) : '',
+			'method'         => isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '',
 			'url'            => ( is_ssl() ? 'https://' : 'http://' ) . $host . $uri,
 			'status'         => (int) http_response_code(),
 			'time_s'         => $data['overview']['time_s'] ?? null,

@@ -2,15 +2,15 @@
 /**
  * Storage for recorded requests: a small non-autoloaded index option plus one transient per request.
  *
- * @package query-monitor-mcp
+ * @package mcp-for-query-monitor
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class QM_MCP_Store {
+class MCPQM_Store {
 
-	const INDEX_OPTION = 'qm_mcp_requests';
-	const TRANSIENT    = 'qm_mcp_req_';
+	const INDEX_OPTION = 'mcpqm_requests';
+	const TRANSIENT    = 'mcpqm_req_';
 
 	/**
 	 * Maximum number of requests kept.
@@ -21,7 +21,7 @@ class QM_MCP_Store {
 		 *
 		 * @param int $max Default 30.
 		 */
-		return max( 1, (int) apply_filters( 'qm_mcp/max_requests', 30 ) );
+		return max( 1, (int) apply_filters( 'mcpqm/max_requests', 30 ) );
 	}
 
 	/**
