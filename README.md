@@ -95,6 +95,10 @@ define( 'SAVEQUERIES', true );
 Queries then show their calling function.
 Attribution to a plugin or theme component needs Query Monitor's own drop-in, so it isn't available on SQLite.
 
+The SQLite integration (3.1.x) also tries to boot Query Monitor early, using the old Query Monitor 3 layout.
+On Query Monitor 4 it hooks a missing `QM_PHP::vendor_nope()` admin notice, which crashes every admin page with a fatal error.
+This plugin removes that broken notice.
+
 ## License
 
 GPL-2.0-or-later

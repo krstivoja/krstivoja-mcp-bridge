@@ -36,3 +36,12 @@ add_filter(
 );
 
 QM_MCP_Abilities::init();
+
+/*
+ * SQLite Database Integration (bundled with WordPress Studio, Playground) boots Query Monitor early and
+ * expects QM 3's `vendor/autoload.php`. QM 4 has no vendor dir and no `QM_PHP::vendor_nope()`, so the
+ * notice it hooks fatals every admin page. QM 4 still loads normally as a plugin; drop the broken notice.
+ */
+if ( ! method_exists( 'QM_PHP', 'vendor_nope' ) ) {
+	remove_action( 'all_admin_notices', 'QM_PHP::vendor_nope' );
+}
