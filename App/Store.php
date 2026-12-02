@@ -2,15 +2,15 @@
 /**
  * Storage for recorded requests: a small non-autoloaded index option plus one transient per request.
  *
- * @package mcp-for-query-monitor
+ * @package dplugins-mcp-bridge
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class MCPQM_Store {
+class DPMB_Store {
 
-	const INDEX_OPTION = 'mcpqm_requests';
-	const TRANSIENT    = 'mcpqm_req_';
+	const INDEX_OPTION = 'dpmb_requests';
+	const TRANSIENT    = 'dpmb_req_';
 
 	/**
 	 * Maximum number of requests kept.
@@ -21,7 +21,7 @@ class MCPQM_Store {
 		 *
 		 * @param int $max Default 30.
 		 */
-		return max( 1, (int) apply_filters( 'mcpqm/max_requests', 30 ) );
+		return max( 1, (int) apply_filters( 'dpmb/max_requests', 30 ) );
 	}
 
 	/**

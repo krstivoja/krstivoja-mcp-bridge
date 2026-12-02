@@ -4,14 +4,14 @@
  *
  * Responses are kept compact on purpose: summaries first, details per section, stack traces only on request.
  *
- * @package mcp-for-query-monitor
+ * @package dplugins-mcp-bridge
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class MCPQM_Abilities {
+class DPMB_Abilities {
 
-	const CATEGORY = 'mcp-for-query-monitor';
+	const CATEGORY = 'dplugins-mcp-bridge';
 
 	const SECTIONS = array( 'overview', 'db_queries', 'php_errors', 'http', 'cache', 'transients', 'logger', 'conditionals' );
 
@@ -24,8 +24,8 @@ class MCPQM_Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'Query Monitor', 'mcp-for-query-monitor' ),
-				'description' => __( 'Performance and debugging data recorded by Query Monitor.', 'mcp-for-query-monitor' ),
+				'label'       => __( 'Query Monitor', 'dplugins-mcp-bridge' ),
+				'description' => __( 'Performance and debugging data recorded by Query Monitor.', 'dplugins-mcp-bridge' ),
 			)
 		);
 	}
@@ -46,10 +46,10 @@ class MCPQM_Abilities {
 		);
 
 		wp_register_ability(
-			'mcp-for-query-monitor/list-requests',
+			'dplugins-mcp-bridge/list-requests',
 			array(
-				'label'               => __( 'List recorded requests', 'mcp-for-query-monitor' ),
-				'description'         => __( 'Lists recently recorded page/admin/AJAX/REST requests, newest first, with one compact summary row each: time, memory, query count and time, duplicate queries, HTTP calls, PHP errors, cache hit rate. Requests are recorded while a user who can view Query Monitor browses the site (local/dev/staging only). Use get-request for details.', 'mcp-for-query-monitor' ),
+				'label'               => __( 'List recorded requests', 'dplugins-mcp-bridge' ),
+				'description'         => __( 'Lists recently recorded page/admin/AJAX/REST requests, newest first, with one compact summary row each: time, memory, query count and time, duplicate queries, HTTP calls, PHP errors, cache hit rate. Requests are recorded while a user who can view Query Monitor browses the site (local/dev/staging only). Use get-request for details.', 'dplugins-mcp-bridge' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -75,10 +75,10 @@ class MCPQM_Abilities {
 		);
 
 		wp_register_ability(
-			'mcp-for-query-monitor/get-request',
+			'dplugins-mcp-bridge/get-request',
 			array(
-				'label'               => __( 'Get recorded request details', 'mcp-for-query-monitor' ),
-				'description'         => __( 'Returns Query Monitor details for one recorded request (default: the latest). Pick only the sections you need. DB queries are sorted slowest first and capped by max_queries; each query and HTTP call shows its first caller frame, full stacks only with include_stacks.', 'mcp-for-query-monitor' ),
+				'label'               => __( 'Get recorded request details', 'dplugins-mcp-bridge' ),
+				'description'         => __( 'Returns Query Monitor details for one recorded request (default: the latest). Pick only the sections you need. DB queries are sorted slowest first and capped by max_queries; each query and HTTP call shows its first caller frame, full stacks only with include_stacks.', 'dplugins-mcp-bridge' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -115,10 +115,10 @@ class MCPQM_Abilities {
 		);
 
 		wp_register_ability(
-			'mcp-for-query-monitor/clear-requests',
+			'dplugins-mcp-bridge/clear-requests',
 			array(
-				'label'               => __( 'Clear recorded requests', 'mcp-for-query-monitor' ),
-				'description'         => __( 'Deletes all recorded request data, e.g. before profiling a fresh set of page loads.', 'mcp-for-query-monitor' ),
+				'label'               => __( 'Clear recorded requests', 'dplugins-mcp-bridge' ),
+				'description'         => __( 'Deletes all recorded request data, e.g. before profiling a fresh set of page loads.', 'dplugins-mcp-bridge' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -146,7 +146,7 @@ class MCPQM_Abilities {
 	 */
 	public static function list_requests( $input = null ): array {
 		$input = (array) $input;
-		$rows  = MCPQM_Store::index();
+		$rows  = DPMB_Store::index();
 
 		if ( ! empty( $input['type'] ) ) {
 			$rows = array_filter( $rows, static fn( $row ) => $row['type'] === $input['type'] );
@@ -170,19 +170,19 @@ class MCPQM_Abilities {
 		$id    = (string) ( $input['id'] ?? '' );
 
 		if ( '' === $id ) {
-			$latest = MCPQM_Store::index()[0] ?? null;
+			$latest = DPMB_Store::index()[0] ?? null;
 
 			if ( ! $latest ) {
-				return new WP_Error( 'mcpqm_empty', __( 'No requests recorded yet. Load a page while logged in as a user who can view Query Monitor.', 'mcp-for-query-monitor' ) );
+				return new WP_Error( 'dpmb_empty', __( 'No requests recorded yet. Load a page while logged in as a user who can view Query Monitor.', 'dplugins-mcp-bridge' ) );
 			}
 
 			$id = $latest['id'];
 		}
 
-		$record = MCPQM_Store::get( $id );
+		$record = DPMB_Store::get( $id );
 
 		if ( ! $record ) {
-			return new WP_Error( 'mcpqm_not_found', __( 'Request not found or expired.', 'mcp-for-query-monitor' ) );
+			return new WP_Error( 'dpmb_not_found', __( 'Request not found or expired.', 'dplugins-mcp-bridge' ) );
 		}
 
 		$sections = ! empty( $input['sections'] ) ? array_intersect( (array) $input['sections'], self::SECTIONS ) : array( 'overview', 'db_queries', 'php_errors', 'http' );
@@ -211,7 +211,7 @@ class MCPQM_Abilities {
 	 * @return array<string, int>
 	 */
 	public static function clear_requests(): array {
-		return array( 'deleted' => MCPQM_Store::clear() );
+		return array( 'deleted' => DPMB_Store::clear() );
 	}
 
 	/**
