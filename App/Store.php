@@ -2,15 +2,15 @@
 /**
  * Storage for recorded requests: a small non-autoloaded index option plus one transient per request.
  *
- * @package dplugins-mcp-bridge
+ * @package krstivoja-mcp-bridge
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class DPMB_Store {
+class KMCPB_Store {
 
-	const INDEX_OPTION = 'dpmb_requests';
-	const TRANSIENT    = 'dpmb_req_';
+	const INDEX_OPTION = 'kmcpb_requests';
+	const TRANSIENT    = 'kmcpb_req_';
 
 	/**
 	 * Maximum number of requests kept.
@@ -21,7 +21,7 @@ class DPMB_Store {
 		 *
 		 * @param int $max Default 30.
 		 */
-		return max( 1, (int) apply_filters( 'dpmb/max_requests', 30 ) );
+		return max( 1, (int) apply_filters( 'kmcpb/max_requests', 30 ) );
 	}
 
 	/**

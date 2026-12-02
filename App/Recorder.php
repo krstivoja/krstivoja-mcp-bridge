@@ -3,17 +3,17 @@
  * Query Monitor dispatcher that, instead of printing output, stores the collected data
  * of the current request for later inspection through abilities.
  *
- * @package dplugins-mcp-bridge
+ * @package krstivoja-mcp-bridge
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class DPMB_Recorder extends QM_Dispatcher {
+class KMCPB_Recorder extends QM_Dispatcher {
 
 	/**
 	 * @var string
 	 */
-	public $id = 'dpmb_recorder';
+	public $id = 'kmcpb_recorder';
 
 	public function __construct( QM_Plugin $qm ) {
 		parent::__construct( $qm );
@@ -38,7 +38,7 @@ class DPMB_Recorder extends QM_Dispatcher {
 		 *
 		 * @param bool $enabled
 		 */
-		if ( ! apply_filters( 'dpmb/enabled', $enabled ) ) {
+		if ( ! apply_filters( 'kmcpb/enabled', $enabled ) ) {
 			return false;
 		}
 
@@ -62,7 +62,7 @@ class DPMB_Recorder extends QM_Dispatcher {
 		 * @param bool   $record
 		 * @param string $uri
 		 */
-		return (bool) apply_filters( 'dpmb/record_request', ! $skip, $uri );
+		return (bool) apply_filters( 'kmcpb/record_request', ! $skip, $uri );
 	}
 
 	/**
@@ -98,7 +98,7 @@ class DPMB_Recorder extends QM_Dispatcher {
 
 		$summary = $this->summary( $data );
 
-		DPMB_Store::add( $summary, $data );
+		KMCPB_Store::add( $summary, $data );
 	}
 
 	/**
