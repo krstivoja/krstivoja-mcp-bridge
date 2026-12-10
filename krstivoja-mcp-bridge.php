@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Krstivoja MCP Bridge for Query Monitor
  * Description:       Records recent Query Monitor data per request and exposes it as abilities (MCP via the MCP Adapter) so an AI agent can inspect performance without loading the Query Monitor panel. Two abilities read the data, one clears it.
- * Version:           0.0.1
+ * Version:           1.0.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  query-monitor

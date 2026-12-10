@@ -1,10 +1,10 @@
 === Krstivoja MCP Bridge for Query Monitor ===
-Contributors: krstivoja
+Contributors: krstivoja, dplugins
 Tags: query monitor, mcp, abilities, performance, debug
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.0.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ See README.md for details.
 This is an independent plugin by Marko Krstić (krstivoja). It is not affiliated with or endorsed by Query Monitor, its author, or the Model Context Protocol (MCP) project.
 
 == Changelog ==
+
+= 1.0.0 =
+* First stable release.
 
 = 0.0.1 =
 * Initial release.
