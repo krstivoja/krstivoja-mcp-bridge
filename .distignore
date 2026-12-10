@@ -1,0 +1,19 @@
+# Git/VCS
+.git
+.gitignore
+.gitattributes
+
+# GitHub
+.github
+
+# wp.org assets (deployed separately to /assets)
+.wordpress-org
+
+# Build/Package Config
+.distignore
+
+# Internal
+plans/
+tests/
+.claude
+.DS_Store
